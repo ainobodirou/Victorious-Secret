@@ -1,17 +1,20 @@
 using System.Text.RegularExpressions;
 
-// Source Preprocessor - 
-// extracts regex-matched literals and returns a loaded record of ExtractedLiteral type
-
-public class SourcePreprocessor{
+public class SourcePreprocessor
+{
     private static readonly Regex MatchPattern = new(
     """["']?(?<name>\w+)["']?[ \t]*[=:][ \t]*(?:"(?<value>(?:\\[^\r\n]|[^"\\\r\n])*)"|'(?<value>(?:\\[^\r\n]|[^'\\\r\n])*)'|(?<value>[^"'\s;,}\]]+))""",
     RegexOptions.Compiled,
     TimeSpan.FromMilliseconds(200)
     );
     
-    public IEnumerable<ExtractedLiteral> Extract(SourceFile file)
-    {   
+    public IEnumerable<ExtractedLiteral> Extract(SourceFile file) =>
+        string.Equals(Path.GetExtension(file.Path), ".py", StringComparison.OrdinalIgnoreCase)
+            ? PythonLiteralExtractor.Extract(file)
+            : ExtractText(file);
+
+    private static IEnumerable<ExtractedLiteral> ExtractText(SourceFile file)
+    {
         foreach(Match match in MatchPattern.Matches(file.Content))
         {
             string value = match.Groups["value"].Value;
