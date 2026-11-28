@@ -9,8 +9,8 @@ public class SourcePreprocessor
     );
     
     public IEnumerable<ExtractedLiteral> Extract(SourceFile file) =>
-        string.Equals(Path.GetExtension(file.Path), ".py", StringComparison.OrdinalIgnoreCase)
-            ? PythonLiteralExtractor.Extract(file)
+        SyntaxRegistry.Find(Path.GetExtension(file.Path)) is { } rules
+            ? TreeSitterSourceExtractor.Extract(file, rules)
             : ExtractText(file);
 
     private static IEnumerable<ExtractedLiteral> ExtractText(SourceFile file)

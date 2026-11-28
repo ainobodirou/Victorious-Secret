@@ -35,10 +35,12 @@ builder.Services
         "GitHub",
         options => { });
 
+SyntaxRegistry.Initialize(); // initialize syntax registry (Python, js, ts )
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 builder.Services.AddTransient<ScanService>(); //Main Scan Orchestrator for all inputs
 builder.Services.AddTransient<SecretDetector>(); //Secret Detection handling and logic
+
 builder.Services.AddTransient<SourcePreprocessor>(); //Sourcecode preprocessing
 builder.Services.AddSingleton<ScanJobStore>(); //Local ScanJob Store
 builder.Services.AddSingleton<ProviderClassifier>(); //Trie & regex-based provider classification
